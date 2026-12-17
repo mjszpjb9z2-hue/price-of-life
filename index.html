@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цена жизни ⏳</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #0f0f13; color: #e0e0e0;
+    min-height: 100vh; display: flex;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .card {
+    background: #1a1a24; border: 1px solid #2a2a3a;
+    border-radius: 20px; padding: 30px;
+    max-width: 440px; width: 100%;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+  }
+  h1 { font-size: 24px; margin-bottom: 6px; color: #fff; }
+  .desc { font-size: 13px; color: #888; margin-bottom: 25px; line-height: 1.4; }
+  
+  .input-group { margin-bottom: 18px; }
+  label { font-size: 13px; color: #aaa; display: block; margin-bottom: 6px; }
+  input {
+    width: 100%; padding: 14px; border-radius: 10px;
+    border: 1px solid #333; background: #121218; color: #fff;
+    font-size: 16px; font-family: inherit;
+  }
+  input:focus { outline: none; border-color: #6c5ce7; }
+  
+  .result {
+    background: #0a0a10; border: 1px solid #2a2a3a;
+    border-radius: 14px; padding: 25px 20px;
+    margin-top: 25px; text-align: center;
+    display: none;
+  }
+  .result.show { display: block; }
+  .big-number {
+    font-size: 52px; font-weight: 800;
+    color: #ff6b6b; letter-spacing: -2px;
+    line-height: 1; margin-bottom: 8px;
+  }
+  .big-unit { font-size: 18px; color: #aaa; margin-bottom: 20px; }
+  .breakdown {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-top: 15px; padding-top: 15px;
+    border-top: 1px solid #2a2a3a;
+  }
+  .breakdown-item {
+    background: #15151f; padding: 12px; border-radius: 8px;
+  }
+  .breakdown-item .num {
+    font-size: 20px; font-weight: 700; color: #fff;
+  }
+  .breakdown-item .lbl {
+    font-size: 11px; color: #888; margin-top: 2px;
+  }
+  .verdict {
+    margin-top: 20px; padding: 15px; border-radius: 10px;
+    font-size: 14px; line-height: 1.5;
+    background: rgba(108, 92, 231, 0.1);
+    border-left: 3px solid #6c5ce7;
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>⏳ Цена жизни</h1>
+  <p class="desc">Сколько часов твоей жизни стоит эта покупка?</p>
+
+  <div class="input-group">
+    <label>Твоя зарплата в месяц (₽, после налогов)</label>
+    <input type="number" id="salary" placeholder="100000" value="100000">
+  </div>
+
+  <div class="input-group">
+    <label>Цена вещи (₽)</label>
+    <input type="number" id="price" placeholder="90000">
+  </div>
+
+  <div class="result" id="result">
+    <div class="big-number" id="hours">0</div>
+    <div class="big-unit">часов твоей жизни</div>
+    
+    <div class="breakdown">
+      <div class="breakdown-item">
+        <div class="num" id="days">0</div>
+        <div class="lbl">рабочих дней</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="num" id="weeks">0</div>
+        <div class="lbl">недель</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="num" id="months">0</div>
+        <div class="lbl">месяцев</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="num" id="percent">0%</div>
+        <div class="lbl">месячной зарплаты</div>
+      </div>
+    </div>
+
+    <div class="verdict" id="verdict"></div>
+  </div>
+</div>
+
+<script>
+const salaryInput = document.getElementById('salary');
+const priceInput = document.getElementById('price');
+const result = document.getElementById('result');
+
+function calculate() {
+  const salary = parseFloat(salaryInput.value) || 0;
+  const price = parseFloat(priceInput.value) || 0;
+
+  if (salary <= 0 || price <= 0) {
+    result.classList.remove('show');
+    return;
+  }
+
+  // 160 рабочих часов в месяц (40 часов × 4 недели)
+  const hoursPerMonth = 160;
+  const hourlyRate = salary / hoursPerMonth;
+  const hours = price / hourlyRate;
+  const days = hours / 8;
+  const weeks = days / 5;
+  const months = price / salary;
+  const percent = (price / salary) * 100;
+
+  document.getElementById('hours').textContent = Math.round(hours).toLocaleString('ru-RU');
+  document.getElementById('days').textContent = Math.round(days);
+  document.getElementById('weeks').textContent = weeks.toFixed(1);
+  document.getElementById('months').textContent = months.toFixed(2);
+  document.getElementById('percent').textContent = percent.toFixed(0) + '%';
+
+  // Вердикт
+  const verdict = document.getElementById('verdict');
+  let text = '';
+  if (hours < 1) text = '💨 Меньше часа работы. Мелочь.';
+  else if (hours < 8) text = '☕ Один рабочий день. Подумай, стоит ли.';
+  else if (hours < 40) text = '📅 Почти неделя жизни. Серьёзная покупка.';
+  else if (hours < 160) text = '🗓 Целый месяц работы. Точно нужно?';
+  else if (hours < 480) text = '📆 Несколько месяцев жизни. Взвесь все плюсы и минусы.';
+  else text = '⚠️ Больше полугода работы. Это крупное жизненное решение.';
+  
+  verdict.textContent = text;
+  result.classList.add('show');
+}
+
+salaryInput.addEventListener('input', calculate);
+priceInput.addEventListener('input', calculate);
+
+// Сохраняем зарплату
+salaryInput.value = localStorage.getItem('salary') || '100000';
+salaryInput.addEventListener('change', () => {
+  localStorage.setItem('salary', salaryInput.value);
+});
+</script>
+</body>
+</html>
